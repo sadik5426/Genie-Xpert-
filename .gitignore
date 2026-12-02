@@ -3,4 +3,7 @@ dist
 .env
 .env.*
 !.env.example
+*.tsbuildinfo
 .DS_Store
+.netlify
+.crm-unpack
