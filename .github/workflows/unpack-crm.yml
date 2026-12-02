@@ -1,0 +1,35 @@
+name: Expand CRM source bundle
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crm-source-bundle.zip'
+permissions:
+  contents: write
+jobs:
+  expand:
+    if: github.event.head_commit.message != 'chore: expand CRM source bundle'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive into repository root
+        run: |
+          if [ ! -f crm-source-bundle.zip ]; then
+            echo "No source bundle found; nothing to expand."
+            exit 0
+          fi
+          mkdir -p .crm-unpack
+          unzip -q crm-source-bundle.zip -d .crm-unpack
+          test -f .crm-unpack/package.json
+          test -f .crm-unpack/src/App.tsx
+          cp -R .crm-unpack/. .
+          rm -rf .crm-unpack crm-source-bundle.zip
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: expand CRM source bundle"
+            git push
+          fi
